@@ -20,6 +20,7 @@ import (
 	"maps"
 	"net"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -159,7 +160,7 @@ func (list *ServerList) ToCSV(filepath string) error {
 			fmt.Sprintf("%d/%d", server.Numplayers, server.Maxplayers),
 			pwads,
 			gametype,
-			fmt.Sprintf("%s:%d", server.Addr.IP.String(), server.Addr.Port),
+			net.JoinHostPort(server.Addr.IP.String(), strconv.Itoa(server.Addr.Port)),
 		}
 
 		err = w.Write(row)
