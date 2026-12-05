@@ -255,7 +255,7 @@ func dumpServerListToFile(dir string) {
 	}
 }
 func main() {
-	conn, err := net.ListenUDP("udp4", &net.UDPAddr{Port: MASTER_PORT})
+	conn, err := net.ListenUDP("udp", &net.UDPAddr{Port: MASTER_PORT})
 	if err != nil {
 		slog.Error(fmt.Sprintf("Failed to listen on port %d", MASTER_PORT), "error", err)
 		os.Exit(1)
