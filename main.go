@@ -133,7 +133,8 @@ func sendServerInfo(addr *net.UDPAddr, conn *net.UDPConn) {
 	binary.Write(buf, binary.LittleEndian, uint32(LAUNCHER_CHALLENGE))
 	var verified_count int16
 	for server := range serverList.Servers() {
-		if server.Verified {
+		// skip ipv6 servers for old launchers
+		if server.Verified && server.Addr.IP.To4() != nil {
 			verified_count++
 		}
 	}
