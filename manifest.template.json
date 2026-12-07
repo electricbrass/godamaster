@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "version": "continuous",
+  "commit": "",
+  "created_at": "",
+  "assets": {
+    "linux-amd64": {
+      "file": "odamaster-linux-amd64.zip",
+      "size": 0,
+      "sha256": ""
+    },
+    "linux-arm64": {
+      "file": "odamaster-linux-arm64.zip",
+      "size": 0,
+      "sha256": ""
+    }
+  }
+}
