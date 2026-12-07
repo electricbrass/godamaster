@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [ main ]
+
+env:
+  # don't link libc
+  CGO_ENABLED: 0
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+      - uses: golangci/golangci-lint-action@v9
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+      - name: Build
+        run: go build
+      - name: Check static
+        run: ldd godamaster 2>&1 | grep -q 'not a dynamic executable'
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+      - name: Run tests
+        run: go test
