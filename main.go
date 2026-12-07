@@ -255,16 +255,23 @@ func dumpServerListToFile(dir string) {
 		return
 	}
 }
+
 func main() {
-	conn, err := net.ListenUDP("udp", &net.UDPAddr{Port: MASTER_PORT})
+	serverFile := flag.String("filedir", "", "Directory to write serverlist.csv to")
+	port := flag.Int("port", MASTER_PORT, "Port to listen on")
+	flag.Parse()
+
+	if *port < 1 || *port > 65535 {
+		slog.Error(fmt.Sprintf("%d is an invalid port number (must be 1-65535)", *port))
+		os.Exit(1)
+	}
+
+	conn, err := net.ListenUDP("udp", &net.UDPAddr{Port: *port})
 	if err != nil {
-		slog.Error(fmt.Sprintf("Failed to listen on port %d", MASTER_PORT), "error", err)
+		slog.Error(fmt.Sprintf("Failed to listen on port %d", *port), "error", err)
 		os.Exit(1)
 	}
 	defer conn.Close()
-
-	serverFile := flag.String("filedir", "", "Directory to write serverlist.csv to")
-	flag.Parse()
 
 	slog.Info("Odamex Master Started.")
 
