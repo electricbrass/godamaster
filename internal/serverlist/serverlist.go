@@ -74,10 +74,10 @@ func (list *ServerList) Servers() iter.Seq[*Server] {
 
 func (list *ServerList) AddServer(server *Server) error {
 	if list.ReachedMaxServers() {
-		return errors.New("Max servers reached")
+		return errors.New("max servers reached")
 	}
 	if list.ReachedMaxServersForIP(&server.Addr.IP) {
-		return fmt.Errorf("Max servers reached for IP %v", server.Addr.IP)
+		return fmt.Errorf("max servers reached for IP %v", server.Addr.IP)
 	}
 
 	ip := server.Addr.IP.String()
