@@ -256,14 +256,17 @@ func dumpServerListToFile(dir string) {
 	}
 }
 
-func main() {
-	serverFile := flag.String("filedir", "", "Directory to write serverlist.csv to")
-	port := flag.Int("port", MASTER_PORT, "Port to listen on")
-	flag.Parse()
+func update(args []string) error    { return nil }
+func uninstall(args []string) error { return nil }
+
+func run(args []string) error {
+	runCmd := flag.NewFlagSet("run", flag.ExitOnError)
+	serverFile := runCmd.String("filedir", "", "Directory to write serverlist.csv to")
+	port := runCmd.Int("port", MASTER_PORT, "Port to listen on")
+	runCmd.Parse(args)
 
 	if *port < 1 || *port > 65535 {
-		slog.Error(fmt.Sprintf("%d is an invalid port number (must be 1-65535)", *port))
-		os.Exit(1)
+		return fmt.Errorf("%d is an invalid port number (must be 1-65535)", *port)
 	}
 
 	conn, err := net.ListenUDP("udp", &net.UDPAddr{Port: *port})
@@ -294,4 +297,42 @@ func main() {
 			next_ping = time.Now().Add(time.Second * 5)
 		}
 	}
+}
+
+func main() {
+	if len(os.Args) < 2 {
+		printUsage()
+		os.Exit(1)
+	}
+
+	var err error
+
+	switch os.Args[1] {
+	case "run":
+		err = run(os.Args[2:])
+	case "update":
+		err = update(os.Args[2:])
+	case "uninstall":
+		err = uninstall(os.Args[2:])
+	case "help", "--help", "-h":
+		printUsage()
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown command: %s\n", os.Args[1])
+		os.Exit(1)
+	}
+
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func printUsage() {
+	fmt.Printf(`Usage: %s <command> [options]
+
+Commands:
+  run        Run the master server
+  update     Update the installation
+  uninstall  Remove the installation
+`, filepath.Base(os.Args[0]))
 }
