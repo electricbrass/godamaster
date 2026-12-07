@@ -18,5 +18,4 @@ Type=oneshot
 User=odamaster
 Group=odamaster
 ExecStart=/opt/odamaster/bin/update.sh
-ExecStartPost=/bin/systemctl restart odamaster.service
-PermissionsStartOnly=true
+ExecStartPost=!/usr/bin/systemctl restart odamaster.service
