@@ -24,6 +24,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/electricbrass/godamaster/internal/installation"
 	"github.com/electricbrass/godamaster/internal/serverlist"
 )
 
@@ -256,8 +257,14 @@ func dumpServerListToFile(dir string) {
 	}
 }
 
-func update(args []string) error    { return nil }
-func uninstall(args []string) error { return nil }
+func update(args []string) error { return installation.Update() }
+
+func uninstall(args []string) error {
+	uninstallCmd := flag.NewFlagSet("uninstall", flag.ExitOnError)
+	deleteAll := uninstallCmd.Bool("purge", false, "Delete configuration during uninstall")
+	uninstallCmd.Parse(args)
+	return installation.Uninstall(*deleteAll)
+}
 
 func run(args []string) error {
 	runCmd := flag.NewFlagSet("run", flag.ExitOnError)
