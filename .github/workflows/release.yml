@@ -15,6 +15,8 @@ jobs:
   build:
     name: Build (${{ matrix.arch }})
     runs-on: ubuntu-latest
+    env:
+      UPDATE_MANIFEST_URL: https://github.com/${{ github.repository }}/releases/latest/download/release.json
     strategy:
       fail-fast: false
       matrix:
@@ -30,7 +32,7 @@ jobs:
           GOOS: linux
           GOARCH: ${{ matrix.arch }}
           CGO_ENABLED: 0
-        run: go build -trimpath -ldflags="-s -w" -o odamaster
+        run: go build -trimpath -ldflags="-s -w -X odamaster/internal/update.updateManifestURL=$UPDATE_MANIFEST_URL" -o odamaster
       - name: Package
         shell: bash
         run: |
@@ -38,6 +40,9 @@ jobs:
           install -m755 odamaster package/odamaster
           install -m755 install.sh package/install.sh
           cp -r systemd/. package/systemd
+          jq --arg url "$UPDATE_MANIFEST_URL" \
+            '.updates.manifest_url = $url' \
+            odamaster.example.json > package/odamaster.example.json
           zip -r "$GITHUB_WORKSPACE/odamaster-linux-${{ matrix.arch }}.zip" package
       - uses: actions/upload-artifact@v7
         with:

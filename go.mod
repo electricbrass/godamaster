@@ -1,3 +1,3 @@
-module github.com/electricbrass/godamaster
+module odamaster
 
 go 1.27.4

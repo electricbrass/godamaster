@@ -14,8 +14,10 @@
 Description=Periodic Odamex Master Server update check
 
 [Timer]
+OnActiveSec=15min
 OnBootSec=15min
 OnUnitActiveSec=24h
+RandomizedDelaySec=1h
 
 [Install]
 WantedBy=timers.target

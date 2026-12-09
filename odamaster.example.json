@@ -1,6 +1,5 @@
 {
   "updates": {
-    "enabled": true,
     "manifest_url": "https://github.com/electricbrass/godamaster/releases/latest/download/release.json"
   }
 }
