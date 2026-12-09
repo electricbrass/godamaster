@@ -43,7 +43,8 @@ jobs:
           jq --arg url "$UPDATE_MANIFEST_URL" \
             '.updates.manifest_url = $url' \
             odamaster.example.json > package/odamaster.example.json
-          zip -r "$GITHUB_WORKSPACE/odamaster-linux-${{ matrix.arch }}.zip" package
+          cd package
+          zip -r "$GITHUB_WORKSPACE/odamaster-linux-${{ matrix.arch }}.zip" .
       - uses: actions/upload-artifact@v7
         with:
           name: odamaster-linux-${{ matrix.arch }}
