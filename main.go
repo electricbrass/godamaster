@@ -22,10 +22,12 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
+	"runtime/debug"
 	"time"
 
-	"github.com/electricbrass/godamaster/internal/installation"
-	"github.com/electricbrass/godamaster/internal/serverlist"
+	"odamaster/internal/serverlist"
+	"odamaster/internal/update"
 )
 
 const MASTER_PORT = 15000
@@ -257,14 +259,8 @@ func dumpServerListToFile(dir string) {
 	}
 }
 
-func update(args []string) error { return installation.Update() }
-
-func uninstall(args []string) error {
-	uninstallCmd := flag.NewFlagSet("uninstall", flag.ExitOnError)
-	deleteAll := uninstallCmd.Bool("purge", false, "Delete configuration during uninstall")
-	uninstallCmd.Parse(args)
-	return installation.Uninstall(*deleteAll)
-}
+func fetchUpdate(args []string) error   { return update.FetchUpdate() }
+func installUpdate(args []string) error { return update.InstallUpdate() }
 
 func run(args []string) error {
 	runCmd := flag.NewFlagSet("run", flag.ExitOnError)
@@ -306,6 +302,46 @@ func run(args []string) error {
 	}
 }
 
+func version() error {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return fmt.Errorf("could not get build info")
+	}
+
+	var (
+		commit     string
+		commitTime string
+		dirty      bool
+	)
+
+	for _, setting := range info.Settings {
+		switch setting.Key {
+		case "vcs.revision":
+			commit = setting.Value
+		case "vcs.time":
+			commitTime = setting.Value
+		case "vcs.modified":
+			dirty = setting.Value == "true"
+		}
+	}
+
+	if commit == "" {
+		commit = "devel-unknown"
+	}
+
+	if dirty {
+		commit += "-dirty"
+	}
+
+	if commitTime == "" {
+		commitTime = "unknown"
+	}
+
+	fmt.Printf("odamaster %s (%s), %s/%s, %s\n", commit, commitTime, runtime.GOOS, runtime.GOARCH, info.GoVersion)
+
+	return nil
+}
+
 func main() {
 	if len(os.Args) < 2 {
 		printUsage()
@@ -318,9 +354,11 @@ func main() {
 	case "run":
 		err = run(os.Args[2:])
 	case "update":
-		err = update(os.Args[2:])
-	case "uninstall":
-		err = uninstall(os.Args[2:])
+		err = fetchUpdate(os.Args[2:])
+	case "install-update":
+		err = installUpdate(os.Args[2:])
+	case "version":
+		err = version()
 	case "help", "--help", "-h":
 		printUsage()
 	default:
@@ -338,8 +376,8 @@ func printUsage() {
 	fmt.Printf(`Usage: %s <command> [options]
 
 Commands:
-  run        Run the master server
-  update     Update the installation
-  uninstall  Remove the installation
+  run      Run the master server
+  update   Check for and install updates
+  version  Print version
 `, filepath.Base(os.Args[0]))
 }

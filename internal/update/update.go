@@ -21,6 +21,28 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 
-package installation
+package update
 
-func Update() error { return nil }
+var (
+	updateManifestURL = "https://github.com/electricbrass/godamaster/releases/latest/download/release.json"
+	publicKey         = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEApdj2DYUo3LKnRtCdiuIicEMMTUitysiu+bR0fR4WIFM=
+-----END PUBLIC KEY-----`
+)
+
+type Manifest struct {
+	SchemaVersion int              `json:"schema_version"`
+	Version       string           `json:"version"`
+	Commit        string           `json:"commit"`
+	CreatedAt     string           `json:"created_at"`
+	Assets        map[string]Asset `json:"assets"`
+}
+
+type Asset struct {
+	File   string `json:"file"`
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256"`
+}
+
+func FetchUpdate() error   { return nil }
+func InstallUpdate() error { return nil }
