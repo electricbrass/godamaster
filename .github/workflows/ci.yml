@@ -31,7 +31,7 @@ jobs:
       - name: Build
         run: go build
       - name: Check static
-        run: ldd godamaster 2>&1 | grep -q 'not a dynamic executable'
+        run: ldd odamaster 2>&1 | grep -q 'not a dynamic executable'
   test:
     name: Test
     runs-on: ubuntu-latest
