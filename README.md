@@ -6,4 +6,4 @@ The latest release can be downloaded [here](../../releases/latest) for Linux. Th
 are statically linked and can be run portably. The included `install.sh` sets it up as a
 systemd service with optional automatic updates.
 
-To configure where updates are fetched from, place an [`odamaster.json`](./odamaster.example.json) next to the executable or in `/etc/odamaster`.
+To configure where updates are fetched from, place an [`odamaster.json`](odamaster.example.json) next to the executable or in `/etc/odamaster`.
