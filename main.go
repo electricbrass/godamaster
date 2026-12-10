@@ -15,6 +15,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -259,8 +260,13 @@ func dumpServerListToFile(dir string) {
 	}
 }
 
-func fetchUpdate(args []string) error   { return update.FetchUpdate() }
-func installUpdate(args []string) error { return update.InstallUpdate() }
+func fetchUpdate(args []string) error { return update.FetchUpdate() }
+func installUpdate(args []string) error {
+	if len(args) < 1 {
+		return errors.New("too few args")
+	}
+	return update.InstallUpdate(args[0])
+}
 
 func run(args []string) error {
 	runCmd := flag.NewFlagSet("run", flag.ExitOnError)
@@ -268,6 +274,7 @@ func run(args []string) error {
 	port := runCmd.Int("port", MASTER_PORT, "Port to listen on")
 	runCmd.Parse(args)
 
+	// TODO: also allow setting the port from odamaster.json
 	if *port < 1 || *port > 65535 {
 		return fmt.Errorf("%d is an invalid port number (must be 1-65535)", *port)
 	}
