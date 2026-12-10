@@ -349,31 +349,73 @@ func version() error {
 	return nil
 }
 
+func configureLogs(format, level string) error {
+	var logLevel slog.Level
+
+	if err := logLevel.UnmarshalText([]byte(level)); err != nil {
+		return fmt.Errorf("invalid log level %q", level)
+	}
+
+	options := &slog.HandlerOptions{
+		Level: logLevel,
+	}
+
+	var handler slog.Handler
+
+	// TODO: systemd has an official go module for journal log format
+	//       could maybe add that as an option here
+	switch format {
+	case "text":
+		slog.SetLogLoggerLevel(logLevel)
+		handler = slog.Default().Handler()
+	case "structured":
+		handler = slog.NewTextHandler(os.Stderr, options)
+	case "json":
+		handler = slog.NewJSONHandler(os.Stderr, options)
+	default:
+		return fmt.Errorf("invalid log format %q", format)
+	}
+
+	slog.SetDefault(slog.New(handler))
+	return nil
+}
+
 func main() {
-	if len(os.Args) < 2 {
+	logFormat := flag.String("log-format", "text", "Log format (text,structured,json)")
+	logLevel := flag.String("log-level", "info", "Log level (debug,info,warn,error)")
+	flag.Parse()
+
+	if err := configureLogs(*logFormat, *logLevel); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+
+	args := flag.Args()
+
+	if len(args) < 1 {
 		printUsage()
 		os.Exit(1)
 	}
 
 	var err error
 
-	switch os.Args[1] {
+	switch args[0] {
 	case "run":
-		err = run(os.Args[2:])
+		err = run(args[1:])
 	case "update":
-		updateFound, err := fetchUpdate(os.Args[2:])
+		updateFound, err := fetchUpdate(args[1:])
 		if !updateFound && err == nil {
 			fmt.Println("No update available")
 			os.Exit(2)
 		}
 	case "install-update":
-		err = installUpdate(os.Args[2:])
+		err = installUpdate(args[1:])
 	case "version":
 		err = version()
 	case "help", "--help", "-h":
 		printUsage()
 	default:
-		fmt.Fprintf(os.Stderr, "Unknown command: %s\n", os.Args[1])
+		fmt.Fprintf(os.Stderr, "Unknown subcommand: %s\n", args[0])
 		os.Exit(1)
 	}
 
