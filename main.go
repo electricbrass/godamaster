@@ -260,7 +260,7 @@ func dumpServerListToFile(dir string) {
 	}
 }
 
-func fetchUpdate(args []string) error { return update.FetchUpdate() }
+func fetchUpdate(args []string) (bool, error) { return update.FetchUpdate() }
 func installUpdate(args []string) error {
 	if len(args) < 1 {
 		return errors.New("too few args")
@@ -361,7 +361,11 @@ func main() {
 	case "run":
 		err = run(os.Args[2:])
 	case "update":
-		err = fetchUpdate(os.Args[2:])
+		updateFound, err := fetchUpdate(os.Args[2:])
+		if !updateFound && err == nil {
+			fmt.Println("No update available")
+			os.Exit(2)
+		}
 	case "install-update":
 		err = installUpdate(os.Args[2:])
 	case "version":

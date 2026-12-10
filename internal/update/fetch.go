@@ -201,33 +201,33 @@ func launchInstaller(stagingDir string) error {
 	)
 }
 
-func FetchUpdate() error {
+func FetchUpdate() (bool, error) {
 	ctx := context.Background()
 
 	manifest, signature, err := downloadRelease(ctx)
 	if err != nil {
-		return err
+		return false, err
 	}
 
 	fmt.Printf("Manifest:\n%s\n", manifest)
 	fmt.Printf("Signature:\n%s\n", signature)
 
 	if err := verifySignature(manifest, signature); err != nil {
-		return fmt.Errorf("verify manifest: %w", err)
+		return false, fmt.Errorf("verify manifest: %w", err)
 	}
 
 	fmt.Println("Verification succeeded")
 
 	var release Manifest
 	if err := json.Unmarshal(manifest, &release); err != nil {
-		return fmt.Errorf("parse manifest: %w", err)
+		return false, fmt.Errorf("parse manifest: %w", err)
 	}
 
 	const schemaVersion = 1
 
 	if release.SchemaVersion != schemaVersion {
 		// TODO: tell users to manually update instead
-		return fmt.Errorf(
+		return false, fmt.Errorf(
 			"unsupported manifest schema version: %d",
 			release.SchemaVersion,
 		)
@@ -239,37 +239,37 @@ func FetchUpdate() error {
 
 	asset, ok := release.Assets[assetKey]
 	if !ok {
-		return fmt.Errorf("no release available for platform %s", assetKey)
+		return false, fmt.Errorf("no release available for platform %s", assetKey)
 	}
 
 	fmt.Printf("%#v\n", asset)
 
 	if asset.File == "" {
-		return fmt.Errorf("missing release file for platform %s", assetKey)
+		return false, fmt.Errorf("missing release file for platform %s", assetKey)
 	}
 
 	if asset.Size <= 0 {
-		return errors.New("invalid asset size")
+		return false, errors.New("invalid asset size")
 	}
 
 	if !validSHA256(asset.SHA256) {
-		return errors.New("invalid checksum")
+		return false, errors.New("invalid checksum")
 	}
 
 	path, err := downloadAsset(ctx, asset)
 	if err != nil {
-		return err
+		return false, err
 	}
 
 	fmt.Printf("update downloaded to %s\n", path)
 
 	exe, err := extractUpdate(path)
 	if err != nil {
-		return err
+		return false, err
 	}
 	fmt.Printf("new executable at %s\n", exe)
 
-	return launchInstaller(exe)
+	return true, launchInstaller(exe)
 }
 
 func extractUpdate(archivePath string) (string, error) {

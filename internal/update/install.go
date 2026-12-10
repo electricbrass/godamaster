@@ -14,6 +14,7 @@ package update
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 )
@@ -30,6 +31,50 @@ func InstallUpdate(installPath string) error {
 	}
 
 	fmt.Printf("hello im the new executable and im at %s, and installing to %s", newPath, installPath)
+
+	src, err := os.Open(newPath)
+	if err != nil {
+		return fmt.Errorf("open new executable: %w", err)
+	}
+	defer src.Close()
+
+	installDir := filepath.Dir(installPath)
+
+	tmp, err := os.CreateTemp(installDir, ".odamaster-update-*")
+	if err != nil {
+		return fmt.Errorf("create temporary executable: %w", err)
+	}
+
+	tmpPath := tmp.Name()
+	defer os.Remove(tmpPath)
+
+	if _, err := io.Copy(tmp, src); err != nil {
+		tmp.Close()
+		return fmt.Errorf("copy new executable: %w", err)
+	}
+
+	info, err := os.Stat(installPath)
+	if err != nil {
+		return fmt.Errorf("stat installed executable: %w", err)
+	}
+
+	if err := tmp.Chmod(info.Mode().Perm()); err != nil {
+		tmp.Close()
+		return fmt.Errorf("set executable permissions: %w", err)
+	}
+
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return fmt.Errorf("sync new executable: %w", err)
+	}
+
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("close new executable: %w", err)
+	}
+
+	if err := os.Rename(tmpPath, installPath); err != nil {
+		return fmt.Errorf("install new executable: %w", err)
+	}
 
 	return nil
 }
