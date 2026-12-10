@@ -426,11 +426,14 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Printf(`Usage: %s <command> [options]
+	fmt.Printf(`Usage: %s [global options] <command> [options]
 
 Commands:
   run      Run the master server
   update   Check for and install updates
   version  Print version
+
+Global Options:
 `, filepath.Base(os.Args[0]))
+	flag.PrintDefaults()
 }
