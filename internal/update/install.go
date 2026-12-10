@@ -30,8 +30,6 @@ func InstallUpdate(installPath string) error {
 		return fmt.Errorf("resolve executable path: %w", err)
 	}
 
-	fmt.Printf("hello im the new executable and im at %s, and installing to %s", newPath, installPath)
-
 	src, err := os.Open(newPath)
 	if err != nil {
 		return fmt.Errorf("open new executable: %w", err)

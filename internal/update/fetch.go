@@ -209,14 +209,9 @@ func FetchUpdate() (bool, error) {
 		return false, err
 	}
 
-	fmt.Printf("Manifest:\n%s\n", manifest)
-	fmt.Printf("Signature:\n%s\n", signature)
-
 	if err := verifySignature(manifest, signature); err != nil {
 		return false, fmt.Errorf("verify manifest: %w", err)
 	}
-
-	fmt.Println("Verification succeeded")
 
 	var release Manifest
 	if err := json.Unmarshal(manifest, &release); err != nil {
@@ -233,16 +228,12 @@ func FetchUpdate() (bool, error) {
 		)
 	}
 
-	fmt.Printf("%#v\n", release)
-
 	assetKey := fmt.Sprintf("%s-%s", runtime.GOOS, runtime.GOARCH)
 
 	asset, ok := release.Assets[assetKey]
 	if !ok {
 		return false, fmt.Errorf("no release available for platform %s", assetKey)
 	}
-
-	fmt.Printf("%#v\n", asset)
 
 	if asset.File == "" {
 		return false, fmt.Errorf("missing release file for platform %s", assetKey)
@@ -261,13 +252,10 @@ func FetchUpdate() (bool, error) {
 		return false, err
 	}
 
-	fmt.Printf("update downloaded to %s\n", path)
-
 	exe, err := extractUpdate(path)
 	if err != nil {
 		return false, err
 	}
-	fmt.Printf("new executable at %s\n", exe)
 
 	return true, launchInstaller(exe)
 }
