@@ -16,3 +16,4 @@ Description=Check for Odamex Master Server updates
 [Service]
 Type=oneshot
 ExecStart=/usr/local/bin/odamaster update
+ExecStartPost=/usr/bin/systemctl restart odamaster.service
